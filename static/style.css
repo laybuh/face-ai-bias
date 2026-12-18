@@ -299,7 +299,7 @@ main:has(> .intro:not([hidden])) {
   gap: 8px;
   padding: 6px 6px 6px 12px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-small);
+  border-radius: 0;
   font-size: 13px;
 }
 
@@ -311,7 +311,7 @@ main:has(> .intro:not([hidden])) {
   font-size: 14px;
   color: var(--text);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--field);
 }
 
@@ -366,7 +366,7 @@ main:has(> .intro:not([hidden])) {
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--line);
-  border-radius: var(--radius-small);
+  border-radius: 0;
   overflow: hidden;
 }
 
@@ -376,6 +376,7 @@ main:has(> .intro:not([hidden])) {
   border: 0;
   background: var(--button);
   color: #ffffff;
+  font-family: var(--mono);
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
@@ -502,15 +503,14 @@ main:has(> .intro:not([hidden])) {
   font-size: 16px;
 }
 
-.result-line:last-child {
+.result-line.retrained {
   font-weight: 700;
 }
 
 .delta {
-  display: inline-block;
-  margin-left: 8px;
+  margin: 6px 0 0;
+  font-family: var(--mono);
   font-size: 14px;
-  font-weight: 700;
 }
 
 .notes {

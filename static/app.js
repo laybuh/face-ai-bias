@@ -159,7 +159,7 @@ function makeDelta(original, retrained) {
     return null;
   }
   const change = Math.round((retrained - original) * 10) / 10;
-  return makeElement("span", "delta", (change >= 0 ? "+" : "-") + Math.abs(change).toFixed(1));
+  return makeElement("p", "delta", "Change: " + (change >= 0 ? "+" : "-") + Math.abs(change).toFixed(1));
 }
 
 function makeResultBox(row, hasRetrained) {
@@ -167,12 +167,12 @@ function makeResultBox(row, hasRetrained) {
   box.append(makeElement("span", "", row.name));
   if (hasRetrained) {
     const original = makeElement("p", "result-line", "Original: " + formatPercent(row.original));
-    const retrained = makeElement("p", "result-line", "Retrained: " + formatPercent(row.retrained));
+    const retrained = makeElement("p", "result-line retrained", "Retrained: " + formatPercent(row.retrained));
+    box.append(original, retrained);
     const delta = makeDelta(row.original, row.retrained);
     if (delta) {
-      retrained.append(delta);
+      box.append(delta);
     }
-    box.append(original, retrained);
   } else {
     box.append(makeElement("strong", "", formatPercent(row.original)));
   }
