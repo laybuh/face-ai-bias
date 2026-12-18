@@ -118,13 +118,15 @@ main {
   justify-content: center;
   gap: 8px;
   font-family: var(--sans);
-  font-weight: 500;
-  letter-spacing: 0.12em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   text-decoration: none;
-  border-radius: 0;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  box-shadow: 3px 4px 0 var(--line);
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
 }
 
 .about-button,
@@ -132,8 +134,19 @@ main {
 .run-button,
 .small-button {
   color: #ffffff;
-  background: var(--button);
-  border: 1px solid var(--button);
+  background: linear-gradient(180deg, #667f6b 0%, #52695a 100%);
+}
+
+.about-button:hover,
+.start-button:hover,
+.run-button:hover,
+.small-button:hover,
+.secondary-button:hover {
+  color: inherit;
+  opacity: 1;
+  filter: brightness(0.94);
+  transform: translate(1px, 2px);
+  box-shadow: 2px 2px 0 var(--line);
 }
 
 .about-button:hover,
@@ -141,9 +154,23 @@ main {
 .run-button:hover,
 .small-button:hover {
   color: #ffffff;
-  opacity: 1;
-  background: var(--button-hover);
-  border-color: var(--button-hover);
+}
+
+.about-button:active,
+.start-button:active,
+.run-button:active,
+.small-button:active,
+.secondary-button:active {
+  transform: translate(3px, 4px);
+  box-shadow: none;
+}
+
+.run-button:disabled,
+.run-button:disabled:hover {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 3px 4px 0 var(--line);
 }
 
 .about-button {
@@ -171,14 +198,10 @@ main {
   fill: currentColor;
 }
 
-.run-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
 
 .small-button {
   height: 34px;
-  padding: 0 14px;
+  padding: 0 16px;
   font-size: 12px;
 }
 
@@ -187,13 +210,9 @@ main {
   padding: 0 24px;
   font-size: 14px;
   color: var(--text);
-  background: transparent;
-  border: 1px solid var(--line);
+  background: var(--field);
 }
 
-.secondary-button:hover {
-  background: var(--soft);
-}
 
 .button-row {
   display: flex;
@@ -296,22 +315,19 @@ main:has(> .intro:not([hidden])) {
 .fill {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 6px 6px 12px;
-  border: 1px solid var(--line);
-  border-radius: 0;
+  gap: 10px;
   font-size: 13px;
 }
 
 .fill input {
-  width: 56px;
+  width: 60px;
   height: 34px;
   text-align: center;
   font-family: var(--mono);
   font-size: 14px;
   color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: 0;
+  border: 2px solid var(--line);
+  border-radius: 999px;
   background: var(--field);
 }
 
@@ -365,8 +381,9 @@ main:has(> .intro:not([hidden])) {
 .stepper {
   display: inline-flex;
   align-items: center;
-  border: 1px solid var(--line);
-  border-radius: 0;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  box-shadow: 3px 4px 0 var(--line);
   overflow: hidden;
 }
 
@@ -374,7 +391,7 @@ main:has(> .intro:not([hidden])) {
   width: 34px;
   height: 34px;
   border: 0;
-  background: var(--button);
+  background: linear-gradient(180deg, #667f6b 0%, #52695a 100%);
   color: #ffffff;
   font-family: var(--mono);
   font-size: 16px;
@@ -384,15 +401,15 @@ main:has(> .intro:not([hidden])) {
 }
 
 .stepper .step:hover {
-  background: var(--button-hover);
+  filter: brightness(0.9);
 }
 
 .stepper input {
   width: 50px;
   height: 34px;
   border: 0;
-  border-left: 1px solid var(--line);
-  border-right: 1px solid var(--line);
+  border-left: 2px solid var(--line);
+  border-right: 2px solid var(--line);
   text-align: center;
   font-family: var(--mono);
   font-size: 14px;
