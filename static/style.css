@@ -27,6 +27,9 @@ body {
   font-size: 15px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
 
 [hidden] {
@@ -50,6 +53,7 @@ a:hover {
 }
 
 .page-header {
+  width: 100%;
   max-width: 1100px;
   margin: 0 auto 32px;
   padding: 40px 24px 24px;
@@ -89,6 +93,8 @@ h2 {
 
 
 main {
+  flex: 1 0 auto;
+  width: 100%;
   max-width: 1100px;
   margin: 0 auto;
   padding: 0 24px 56px;
@@ -193,6 +199,11 @@ main {
   display: flex;
   justify-content: center;
   padding: 72px 0;
+}
+
+main:has(> .intro:not([hidden])) {
+  align-content: center;
+  padding-bottom: 140px;
 }
 
 .card {
