@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% macro photo_table(kind, kind_label) %}
+        <div class="fill-row">
+          <div class="fill" data-kind="{{ kind }}">
+            <label for="fill-{{ kind }}">Fill all</label>
+            <input id="fill-{{ kind }}" type="text" inputmode="numeric" value="{{ starting_values[kind] }}">
+            <button type="button" class="small-button">APPLY</button>
+          </div>
+        </div>
+        <table class="photo-table">
+          <thead>
+            <tr>
+              <th class="group-heading">Group</th>
+              <th>Men</th>
+              <th>Women</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for race, name in races %}
+            <tr>
+              <td class="group-name">{{ name }}</td>
+              {% for gender, gender_label in [("Male", "Men"), ("Female", "Women")] %}
+              <td data-label="{{ gender_label }}">
+                <div class="stepper">
+                  <button type="button" class="step" data-change="-1" aria-label="Fewer">-</button>
+                  <input type="text" inputmode="numeric" value="{{ starting_values[kind] }}" data-kind="{{ kind }}" data-race="{{ race }}" data-gender="{{ gender }}" aria-label="{{ name }} {{ gender_label|lower }}, {{ kind_label|lower }} photos">
+                  <button type="button" class="step" data-change="1" aria-label="More">+</button>
+                </div>
+              </td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td class="group-name">Totals</td>
+              <td data-label="Men">Total: <span id="total-{{ kind }}-Male">0</span></td>
+              <td data-label="Women">Total: <span id="total-{{ kind }}-Female">0</span></td>
+            </tr>
+          </tfoot>
+        </table>
+{% endmacro %}
+{% block body_attributes %} data-group-limit="{{ limits.test * 2 }}" data-train-limit="{{ limits.train }}"{% endblock %}
+{% block header_button %}<a class="about-button" href="{{ url_for('about') }}">ABOUT</a>{% endblock %}
+{% block content %}
+    <section class="intro" id="intro">
+      <button type="button" class="start-button" id="start-button">START EXPERIMENT</button>
+    </section>
+
+    <section class="card" id="setup" hidden>
+      <div class="card-top">
+        <h2>Step 1: Test the original AI</h2>
+      </div>
+      <div class="card-body">
+        <div class="explain">
+          <p>We will be testing the same number of photos for each of the following groups: Black men, East Asian men, Latino/Hispanic men, Middle Eastern men, South Asian men, Southeast Asian men, white men, Black women, East Asian women, Latino/Hispanic women, Middle Eastern women, South Asian women, Southeast Asian women, and white women.</p>
+          <p><b>Limitation:</b> The dataset and AI model only use two gender labels, so non-binary and gender-nonconforming people are not represented, unfortunately. Each person is also assigned to one of seven race groups, so mixed-race people cannot be accurately represented. Gender identity and racial background cannot always be determined from appearance, which is a limitation of facial analysis AI in general. Photos in which no face could be detected were also excluded from the results.</p>
+        </div>
+        <div class="single-setting">
+          <label for="photos-per-group">Photos per group</label>
+          <div class="stepper">
+            <button type="button" class="step" data-change="-2" aria-label="Fewer">-</button>
+            <input id="photos-per-group" type="text" inputmode="numeric" value="{{ starting_values.test * 2 }}" data-kind="group">
+            <button type="button" class="step" data-change="2" aria-label="More">+</button>
+          </div>
+          <p class="helper">Even numbers only, up to {{ limits.test * 2 }}.</p>
+        </div>
+        <div class="alert" id="setup-error" hidden></div>
+      </div>
+      <div class="card-bottom">
+        <p>This can take minutes. The more photos that are added, the longer it takes.</p>
+        <button type="button" class="run-button" id="run-button">
+          Run test
+        </button>
+      </div>
+    </section>
+
+    <section class="card" id="retrain" hidden>
+      <div class="card-top">
+        <h2>Step 2: Retrain the AI</h2>
+      </div>
+      <div class="card-body">
+        <div class="explain">
+          <p>Retrain the AI. Pick how many men and women of each race to add (max. {{ limits.train }}). Add more of one group to see how it affects the results. Enter 0 to leave a group out. Experiment and see how it affects the results. The retrained AI is tested on the same photos as Step 1, so the comparison is fair.</p>
+        </div>
+{{ photo_table("train", "Training") }}
+        <div class="alert" id="retrain-error" hidden></div>
+      </div>
+      <div class="card-bottom">
+        <p></p>
+        <div class="button-row">
+          <button type="button" class="secondary-button" id="back-to-test-button">Change test photos</button>
+          <button type="button" class="run-button" id="retrain-button">
+            Retrain
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="running" hidden>
+      <div class="card-body">
+        <h2 id="running-title">Running test...</h2>
+        <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+    </section>
+
+    <section class="card" id="results" hidden>
+      <div class="card-top">
+        <h2 id="results-title">Step 1 results</h2>
+      </div>
+      <div class="card-body">
+        <div id="result-sections"></div>
+        <ul class="notes" id="notes"></ul>
+      </div>
+      <div class="card-bottom">
+        <p></p>
+        <div class="button-row">
+          <button type="button" class="secondary-button" id="start-over-button">Start over</button>
+          <button type="button" class="run-button" id="next-button">Retrain the AI</button>
+        </div>
+      </div>
+    </section>
+
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

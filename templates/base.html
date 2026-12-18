@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Measuring Gender and Race Bias in Face AI{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body{% block body_attributes %}{% endblock %}>
+  <header class="page-header">
+    <div>
+      <h1><a class="title-link" href="{{ url_for('home') }}">Measuring Gender and Race Bias in Face AI</a></h1>
+      <p class="subtitle">Testing AI for race and gender bias.</p>
+    </div>
+    {% block header_button %}{% endblock %}
+  </header>
+
+  <main>
+{% block content %}{% endblock %}
+  </main>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

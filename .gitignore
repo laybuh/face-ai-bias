@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+fairface/
+fairface_small/
+*.zip
+*.pkl
+*.tmp
+*log.txt
+status.json
+run_settings.json
