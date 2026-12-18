@@ -1,10 +1,8 @@
-import json
 import os
-import subprocess
-import sys
-import uuid
 
 from flask import Flask, jsonify, render_template, request
+
+from experiment import run_experiment
 
 RACES = [
     ("White", "White"),
@@ -17,24 +15,8 @@ RACES = [
 ]
 LIMITS = {"test": 75, "train": 150}
 STARTING_VALUES = {"test": 50, "train": 50}
-STATUS_FILE = "status.json"
-SETTINGS_FILE = "run_settings.json"
-LOG_FILE = "run_log.txt"
 
 app = Flask(__name__)
-running_program = None
-
-
-def is_running():
-    return running_program is not None and running_program.poll() is None
-
-
-def read_status():
-    try:
-        with open(STATUS_FILE, "r") as status_file:
-            return json.load(status_file)
-    except (OSError, ValueError):
-        return {}
 
 
 def show_page():
@@ -59,14 +41,6 @@ def read_counts(data, kind):
 
 
 def start_run():
-    global running_program
-    if is_running() and read_status().get("state") in ("done", "error"):
-        try:
-            running_program.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            pass
-    if is_running():
-        return jsonify(error="Someone else is running tests right now. Try again in a minute."), 409
     data = request.get_json(silent=True) or {}
     try:
         test_counts = read_counts(data, "test")
@@ -75,30 +49,15 @@ def start_run():
         return jsonify(error=str(error)), 400
     if sum(sum(genders.values()) for genders in test_counts.values()) == 0:
         return jsonify(error="Add at least one test photo."), 400
-
-    run_id = uuid.uuid4().hex
-    with open(SETTINGS_FILE, "w") as settings_file:
-        json.dump({"run_id": run_id, "test": test_counts, "train": training_counts}, settings_file)
-    with open(STATUS_FILE, "w") as status_file:
-        json.dump({"run_id": run_id, "state": "running", "step": "Starting", "progress": 0}, status_file)
-    log = open(LOG_FILE, "w")
-    running_program = subprocess.Popen([sys.executable, "-u", "experiment.py", SETTINGS_FILE], stdout=log,
-                                       stderr=subprocess.STDOUT)
-    return jsonify(run_id=run_id)
-
-
-def show_status():
-    status = read_status()
-    if status.get("state") == "running" and not is_running():
-        status["state"] = "error"
-        status["error"] = "The test stopped before it finished. Please try again."
-    return jsonify(status)
+    try:
+        return jsonify(results=run_experiment(test_counts, training_counts))
+    except ValueError as error:
+        return jsonify(error=str(error)), 400
 
 
 app.add_url_rule("/", "home", show_page)
 app.add_url_rule("/about", "about", show_about)
 app.add_url_rule("/run", "run", start_run, methods=["POST"])
-app.add_url_rule("/status", "status", show_status)
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))

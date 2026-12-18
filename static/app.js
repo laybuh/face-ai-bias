@@ -17,11 +17,8 @@ const retrainButton = document.getElementById("retrain-button");
 const nextButton = document.getElementById("next-button");
 const countInputs = Array.from(document.querySelectorAll(".stepper input"));
 
-let myRunId = null;
-let pollTimer = null;
 let lastTestCounts = null;
 let lastPerGroup = null;
-let errorCard = setupCard;
 
 function readNumber(text) {
   const trimmed = String(text).trim();
@@ -142,11 +139,6 @@ function showOnly(card) {
   }
 }
 
-function setProgress(status) {
-  const percent = Math.round((status.progress || 0) * 100);
-  document.getElementById("progress-fill").style.width = percent + "%";
-}
-
 function formatPercent(value) {
   return value === null || value === undefined ? "-" : value.toFixed(1) + "%";
 }
@@ -221,43 +213,11 @@ function showResults(results) {
   showOnly(resultsCard);
 }
 
-async function checkStatus() {
-  let status;
-  try {
-    const response = await fetch("/status", { cache: "no-store" });
-    status = await response.json();
-  } catch (error) {
-    pollTimer = setTimeout(checkStatus, 3000);
-    return;
-  }
-  if (status.state === "running") {
-    for (const each of [introCard, setupCard, retrainCard, resultsCard]) {
-      each.hidden = true;
-    }
-    runningCard.hidden = false;
-    setProgress(status);
-    pollTimer = setTimeout(checkStatus, 2000);
-    return;
-  }
-  runButton.disabled = false;
-  retrainButton.disabled = false;
-  if (myRunId && status.run_id !== myRunId) {
-    showOnly(errorCard);
-    return;
-  }
-  if (status.state === "done" && status.results) {
-    showResults(status.results);
-  } else if (status.state === "error") {
-    showOnly(errorCard);
-    showError(errorCard === setupCard ? setupError : retrainError, status.error || "Something went wrong. Please try again.");
-  } else {
-    showOnly(introCard);
-  }
-}
-
-async function startRun(testCounts, trainingCounts, button, errorBox, title) {
+async function startRun(testCounts, trainingCounts, button, errorBox, title, card) {
   button.disabled = true;
   showError(errorBox, "");
+  document.getElementById("running-title").textContent = title;
+  showOnly(runningCard);
   try {
     const response = await fetch("/run", {
       method: "POST",
@@ -266,20 +226,16 @@ async function startRun(testCounts, trainingCounts, button, errorBox, title) {
     });
     const answer = await response.json();
     if (!response.ok) {
+      showOnly(card);
       showError(errorBox, answer.error || "Something went wrong. Please try again.");
-      button.disabled = false;
-      return;
+    } else {
+      showResults(answer.results);
     }
-    myRunId = answer.run_id;
-    document.getElementById("running-title").textContent = title;
-    showOnly(runningCard);
-    setProgress({ progress: 0, step: "Starting" });
-    clearTimeout(pollTimer);
-    checkStatus();
   } catch (error) {
+    showOnly(card);
     showError(errorBox, "Couldn't reach the server. Please try again.");
-    button.disabled = false;
   }
+  button.disabled = false;
 }
 
 function checkInputs(kind, errorBox) {
@@ -305,8 +261,7 @@ runButton.addEventListener("click", () => {
   const testCounts = evenCounts(perGroup / 2);
   lastTestCounts = testCounts;
   lastPerGroup = perGroup;
-  errorCard = setupCard;
-  startRun(testCounts, evenCounts(0), runButton, setupError, "Testing the original AI...");
+  startRun(testCounts, evenCounts(0), runButton, setupError, "Testing the original AI...", setupCard);
 });
 
 retrainButton.addEventListener("click", () => {
@@ -318,8 +273,7 @@ retrainButton.addEventListener("click", () => {
     showError(retrainError, "Add at least one man and one woman to the training photos.");
     return;
   }
-  errorCard = retrainCard;
-  startRun(lastTestCounts, trainingCounts, retrainButton, retrainError, "Retraining the AI...");
+  startRun(lastTestCounts, trainingCounts, retrainButton, retrainError, "Retraining the AI...", retrainCard);
 });
 
 document.getElementById("start-button").addEventListener("click", () => showOnly(setupCard));
@@ -344,14 +298,3 @@ document.getElementById("back-to-test-button").addEventListener("click", () => s
 document.getElementById("start-over-button").addEventListener("click", () => showOnly(setupCard));
 
 updateTotals();
-
-fetch("/status", { cache: "no-store" })
-  .then((response) => response.json())
-  .then((status) => {
-    if (status.state === "running") {
-      runButton.disabled = true;
-      retrainButton.disabled = true;
-      checkStatus();
-    }
-  })
-  .catch(() => {});

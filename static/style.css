@@ -418,10 +418,19 @@ main {
 }
 
 .progress-fill {
-  width: 0;
+  width: 40%;
   height: 100%;
   background: var(--button);
-  transition: width 0.4s ease;
+  animation: loading 1.2s ease-in-out infinite;
+}
+
+@keyframes loading {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
 }
 
 #step-text {
