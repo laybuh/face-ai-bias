@@ -64,6 +64,12 @@ a:hover {
   border-bottom: 1px solid var(--line);
 }
 
+h1,
+h2,
+h3 {
+  word-spacing: -0.25em;
+}
+
 h1 {
   margin: 0;
   font-family: var(--mono);
